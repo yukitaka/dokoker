@@ -73,6 +73,13 @@ type daemonImage struct {
 	CreatedAt  string `json:"CreatedAt"`
 }
 
+// tagged reports whether the image carries a usable repository:tag. With the
+// containerd image store an image can keep its repository but lose its tag
+// ("repo:<none>"), and that name cannot be passed to `docker rmi`.
+func (im daemonImage) tagged() bool {
+	return im.Repository != "<none>" && im.Tag != "<none>"
+}
+
 func (im daemonImage) ref() string {
 	if im.Repository == "<none>" {
 		return "<dangling>"

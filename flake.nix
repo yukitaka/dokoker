@@ -19,6 +19,13 @@
           vendorHash = "sha256-uwBJAqN4sIepiiJf9lCDumLqfKJEowQO2tOiSWD3Fig=";
           env.CGO_ENABLED = 0;
           ldflags = [ "-s" "-w" ];
+          # The same file the binary embeds for `dokoker skill`, exposed so a
+          # home-manager config can link it to ~/.claude/skills/dokoker/SKILL.md
+          # without running the binary at build time.
+          postInstall = ''
+            install -Dm444 skill_template.md \
+              $out/share/dokoker/skills/dokoker/SKILL.md
+          '';
           meta = {
             description = "docker compose wrapper with image reference tracking";
             homepage = "https://github.com/yukitaka/dokoker";

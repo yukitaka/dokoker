@@ -86,9 +86,9 @@ func refreshCmd(ctx string) tea.Cmd {
 }
 
 // rmiTarget removes by repo:tag when tagged (unties just that tag) and
-// by ID for dangling images.
+// by ID for untagged images.
 func rmiTarget(im daemonImage) string {
-	if im.Repository != "<none>" {
+	if im.tagged() {
 		return im.Repository + ":" + im.Tag
 	}
 	return im.ID
@@ -341,7 +341,7 @@ func (m *tuiModel) View() string {
 
 func cmdTUI(args []string) error {
 	if len(args) > 0 {
-		return fmt.Errorf("tui: unexpected argument %q", args[0])
+		return usageErrorf("tui: unexpected argument %q", args[0])
 	}
 	ctx, err := currentContext()
 	if err != nil {
