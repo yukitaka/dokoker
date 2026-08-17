@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -29,10 +30,14 @@ func TestSkillDoc(t *testing.T) {
 			t.Errorf("skill does not mention %q", want)
 		}
 	}
-	// The exit codes documented in the skill must match the real ones.
-	for _, want := range []string{"| 2 | usage error", "| 3 |"} {
-		if !strings.Contains(skillDoc, want) {
-			t.Errorf("skill exit-code table missing %q", want)
+	// The exit codes documented in the skill must match the real ones. The
+	// patterns tolerate a Markdown formatter padding the table columns.
+	for _, want := range []string{
+		`(?m)^\|\s*2\s*\|\s*usage error`,
+		`(?m)^\|\s*3\s*\|\s*` + "`orphans --exit-code`",
+	} {
+		if !regexp.MustCompile(want).MatchString(skillDoc) {
+			t.Errorf("skill exit-code table missing a row matching %s", want)
 		}
 	}
 }
